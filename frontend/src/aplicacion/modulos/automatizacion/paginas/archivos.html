@@ -1,0 +1,143 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Archivos</h1>
+    <p>Intercambia datos de clientes y consumos con los sistemas actuales mediante archivos CSV.</p>
+  </div>
+</div>
+
+<div class="columnas">
+  <section class="tarjeta" aria-labelledby="t-importar">
+    <h2 id="t-importar">Importar</h2>
+    <div class="tipos" role="radiogroup" aria-label="Qué vas a importar">
+      <button type="button" class="chip" role="radio" [class.activo]="tipo() === 'clientes'"
+        [attr.aria-checked]="tipo() === 'clientes'" (click)="cambiarTipo('clientes')">Inscripciones y membresías</button>
+      <button type="button" class="chip" role="radio" [class.activo]="tipo() === 'comprobantes'"
+        [attr.aria-checked]="tipo() === 'comprobantes'" (click)="cambiarTipo('comprobantes')">Comprobantes de consumo</button>
+    </div>
+    <p class="texto-secundario">
+      El archivo debe estar guardado como «CSV UTF-8», con una fila de encabezado y estas columnas, en cualquier orden:
+    </p>
+    <ul class="columnas-csv" aria-label="Columnas obligatorias">
+      @for (c of tipo() === 'clientes' ? columnasClientes : columnasComprobantes; track c) {
+        <li><code>{{ c }}</code></li>
+      }
+    </ul>
+    <p class="texto-auxiliar">
+      @if (tipo() === 'clientes') {
+        Una membresía es la afiliación del cliente al programa de socios. Si el DNI ya existe, se actualizan sus datos;
+        si no, se crea el cliente sin acceso al portal y Servicio al Cliente le asigna una contraseña desde su perfil.
+      } @else {
+        Cada fila se registra como un comprobante del cliente de ese DNI y abona 1 punto por cada S/ 10. La fecha puede ir
+        como 2026-11-18 o 18/11/2026; el tipo es Boleta o Factura.
+      }
+      Máximo 1 MB y 5,000 filas.
+    </p>
+
+    <div class="selector">
+      <input id="archivo-csv" type="file" accept=".csv,text/csv" (change)="elegir($event)"
+        [attr.aria-invalid]="!!errorImportacion()" aria-describedby="estado-archivo" />
+      <label for="archivo-csv" class="btn btn-secundario">Elegir archivo</label>
+      <span id="estado-archivo" class="texto-secundario nombre-archivo">{{ archivo()?.name ?? 'Ningún archivo elegido' }}</span>
+    </div>
+    @if (errorImportacion()) {
+      <p class="alerta alerta-error" role="alert">{{ errorImportacion() }}</p>
+    }
+    <button type="button" class="btn btn-primario" (click)="importar()" [disabled]="importando() || !archivo()">
+      {{ importando() ? 'Importando…' : 'Importar archivo' }}
+    </button>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-exportar">
+    <h2 id="t-exportar">Exportar para los sistemas actuales</h2>
+    <ul class="descargas">
+      <li>
+        <div>
+          <p class="titulo-descarga">Clientes</p>
+          <p class="texto-auxiliar">Contacto, nivel vigente, fecha de registro y saldo de puntos.
+            {{ esAdmin() ? 'Incluye DNI y teléfono completos.' : 'DNI y teléfono enmascarados.' }}</p>
+        </div>
+        <button type="button" class="btn btn-secundario" (click)="exportar('clientes')" [disabled]="exportando() !== null">
+          {{ exportando() === 'clientes' ? 'Descargando…' : 'Descargar CSV' }}
+        </button>
+      </li>
+      <li>
+        <div>
+          <p class="titulo-descarga">Promociones</p>
+          <p class="texto-auxiliar">Estado, descuento, puntos, cupos, vigencia y niveles de cada promoción.</p>
+        </div>
+        <button type="button" class="btn btn-secundario" (click)="exportar('promociones')" [disabled]="exportando() !== null">
+          {{ exportando() === 'promociones' ? 'Descargando…' : 'Descargar CSV' }}
+        </button>
+      </li>
+    </ul>
+    @if (errorExportacion()) {
+      <p class="alerta alerta-error" role="alert">{{ errorExportacion() }}</p>
+    }
+  </section>
+</div>
+
+@if (resumenComprobantes(); as r) {
+  <section class="tarjeta resultado" aria-labelledby="t-resultado-c" role="status">
+    <h2 id="t-resultado-c">Resultado de la importación de comprobantes</h2>
+    <dl class="cuentas">
+      <div><dt>Filas leídas</dt><dd>{{ r.filas_leidas | number }}</dd></div>
+      <div><dt>Comprobantes registrados</dt><dd>{{ r.registrados | number }}</dd></div>
+      <div><dt>Puntos abonados</dt><dd>{{ r.puntos | number }}</dd></div>
+      <div [class.con-rechazos]="r.rechazados > 0"><dt>Filas rechazadas</dt><dd>{{ r.rechazados | number }}</dd></div>
+    </dl>
+    @if (r.errores.length > 0) {
+      <p class="texto-secundario">Corrige estas filas y vuelve a importar solo esas: las que ya se registraron se rechazarían como repetidas.</p>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr><th scope="col" class="num">Fila</th><th scope="col">DNI</th><th scope="col">Motivo</th></tr>
+          </thead>
+          <tbody>
+            @for (e of r.errores; track e.fila) {
+              <tr>
+                <td class="num">{{ e.fila }}</td>
+                <td>{{ e.dni ?? '—' }}</td>
+                <td>{{ e.motivo }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="texto-secundario">Todas las filas se registraron.</p>
+    }
+  </section>
+}
+
+@if (resumen(); as r) {
+  <section class="tarjeta resultado" aria-labelledby="t-resultado" role="status">
+    <h2 id="t-resultado">Resultado de la importación</h2>
+    <dl class="cuentas">
+      <div><dt>Filas leídas</dt><dd>{{ r.filas_leidas | number }}</dd></div>
+      <div><dt>Clientes creados</dt><dd>{{ r.creados | number }}</dd></div>
+      <div><dt>Clientes actualizados</dt><dd>{{ r.actualizados | number }}</dd></div>
+      <div [class.con-rechazos]="r.rechazados > 0"><dt>Filas rechazadas</dt><dd>{{ r.rechazados | number }}</dd></div>
+    </dl>
+    @if (r.errores.length > 0) {
+      <p class="texto-secundario">Corrige estas filas en el archivo y vuelve a importarlo: las filas que ya se guardaron solo se actualizarán.</p>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr><th scope="col" class="num">Fila</th><th scope="col">DNI</th><th scope="col">Motivo</th></tr>
+          </thead>
+          <tbody>
+            @for (e of r.errores; track e.fila) {
+              <tr>
+                <td class="num">{{ e.fila }}</td>
+                <td>{{ e.dni ?? '—' }}</td>
+                <td>{{ e.motivo }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="texto-secundario">Todas las filas se guardaron.</p>
+    }
+  </section>
+}

@@ -1,0 +1,358 @@
+@use 'estilos/variables' as *;
+
+// ---------------------------------------------------------------- base
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-cuerpo);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.25;
+  color: var(--color-texto);
+}
+
+h1 {
+  font-size: var(--texto-titulo-pagina);
+}
+
+h2 {
+  font-size: var(--texto-titulo-seccion);
+}
+
+h3 {
+  font-size: var(--texto-titulo-tarjeta);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-accion);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------- texto
+.texto-secundario {
+  color: var(--color-texto-secundario);
+}
+
+.texto-auxiliar {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-auxiliar);
+}
+
+.cifra {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  font-size: var(--texto-cifra);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+// ---------------------------------------------------------------- botones
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--alto-boton);
+  padding: 0 var(--espacio-5);
+  border-radius: var(--radio-boton);
+  border: 1px solid transparent;
+  font: 600 var(--texto-cuerpo) / 1 var(--fuente-cuerpo);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primario {
+  background: var(--color-dorado);
+  color: var(--color-navegacion);
+
+  &:hover:not(:disabled) {
+    background: var(--color-dorado-hover);
+  }
+}
+
+.btn-secundario {
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+  border-color: var(--color-borde-boton);
+
+  &:hover:not(:disabled) {
+    background: var(--color-fondo);
+  }
+}
+
+.btn-peligro {
+  background: var(--estado-error-texto);
+  color: #fff;
+  border-color: var(--estado-error-texto);
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+}
+
+.btn-enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: auto;
+  color: var(--color-accion);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+// ---------------------------------------------------------------- tarjetas
+.tarjeta {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  padding: var(--padding-tarjeta);
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+// ---------------------------------------------------------------- formularios
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--espacio-4);
+
+  label {
+    font-weight: 700;
+    font-size: var(--texto-auxiliar);
+    color: var(--color-texto);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: var(--alto-boton);
+    padding: 10px 14px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-campo);
+    background: var(--color-tarjeta);
+    color: var(--color-texto);
+    font: 400 var(--texto-cuerpo) / 1.4 var(--fuente-cuerpo);
+
+    &:focus-visible {
+      border-color: var(--color-accion);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--estado-error-texto);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 110px;
+  }
+
+  .ayuda {
+    font-size: var(--texto-auxiliar);
+    color: var(--color-texto-secundario);
+  }
+
+  .error-campo {
+    font-size: var(--texto-auxiliar);
+    color: var(--estado-error-texto);
+  }
+}
+
+.alerta {
+  border-radius: var(--radio-boton);
+  padding: var(--espacio-3) var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+  font-size: var(--texto-cuerpo);
+
+  &.alerta-error {
+    background: var(--estado-error-fondo);
+    color: var(--estado-error-texto);
+  }
+
+  &.alerta-exito {
+    background: var(--estado-exito-fondo);
+    color: var(--estado-exito-texto);
+  }
+}
+
+// ---------------------------------------------------------------- tablas
+.tabla-contenedor {
+  overflow-x: auto;
+  // Contiene a los elementos de posición absoluta (por ejemplo, .solo-lectores) para que no estiren la página
+  position: relative;
+
+  // En pantallas angostas la tabla se desplaza en lugar de comprimir sus columnas
+  .tabla {
+    min-width: 600px;
+  }
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-cuerpo);
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    font-size: var(--texto-auxiliar);
+    color: var(--color-texto-secundario);
+    background: var(--color-cabecera-tabla);
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--color-linea);
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sin-salto {
+    white-space: nowrap;
+  }
+}
+
+// ---------------------------------------------------------------- página
+.pagina-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-5);
+  flex-wrap: wrap;
+
+  // Solo la bajada del título, no los párrafos de las tarjetas que acompañan a la cabecera
+  h1 + p {
+    margin-top: var(--espacio-1);
+    color: var(--color-texto-secundario);
+  }
+}
+
+.rejilla-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-5);
+}
+
+.vacio {
+  text-align: center;
+  padding: var(--espacio-6) var(--espacio-4);
+  color: var(--color-texto-secundario);
+
+  p + * {
+    margin-top: var(--espacio-4);
+  }
+}
+
+// Diálogo modal con motivo (anular, ajustar, suspender). Algunas páginas ya definen el suyo.
+.dialogo {
+  width: min(520px, calc(100vw - 32px));
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  padding: var(--espacio-5);
+  color: var(--color-texto);
+  box-shadow: 0 20px 48px rgba(11, 31, 75, 0.2);
+
+  &::backdrop {
+    background: rgba(11, 31, 75, 0.45);
+  }
+
+  h2 {
+    margin-bottom: var(--espacio-2);
+  }
+
+  > .texto-secundario {
+    margin-bottom: var(--espacio-3);
+  }
+
+  .acciones {
+    display: flex;
+    gap: var(--espacio-2);
+    flex-wrap: wrap;
+    margin-top: var(--espacio-3);
+  }
+}

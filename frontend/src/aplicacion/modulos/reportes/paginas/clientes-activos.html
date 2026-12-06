@@ -1,0 +1,104 @@
+<app-pestanas-reportes />
+
+<div class="pagina-cabecera">
+  <div>
+    <h1>Clientes más activos</h1>
+    <p>Quiénes visitan más la sala y cuántos puntos ganan en el periodo que elijas.</p>
+  </div>
+</div>
+
+<form class="tarjeta filtros" (ngSubmit)="aplicar()" aria-label="Filtros del reporte">
+  <div class="campo">
+    <label for="desde">Desde</label>
+    <input id="desde" name="desde" type="date" [(ngModel)]="filtros.desde" [max]="hoy" />
+  </div>
+  <div class="campo">
+    <label for="hasta">Hasta</label>
+    <input id="hasta" name="hasta" type="date" [(ngModel)]="filtros.hasta" [max]="hoy" />
+  </div>
+  <div class="campo">
+    <label for="nivel">Nivel</label>
+    <select id="nivel" name="nivel" [(ngModel)]="filtros.id_segmento">
+      <option [ngValue]="null">Todos los niveles</option>
+      @for (s of segmentos; track s.id) {
+        <option [ngValue]="s.id">{{ s.nombre }}</option>
+      }
+    </select>
+  </div>
+  <div class="campo">
+    <label for="juego">Juego</label>
+    <select id="juego" name="juego" [(ngModel)]="filtros.id_juego">
+      <option [ngValue]="null">Todos los juegos</option>
+      @for (j of juegos(); track j.id_juego) {
+        <option [ngValue]="j.id_juego">{{ j.nombre }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primario" [disabled]="cargando()">Ver reporte</button>
+  @if (errorPeriodo()) {
+    <p class="error-campo periodo" role="alert">{{ errorPeriodo() }}</p>
+  }
+</form>
+
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+
+@if (errorDescarga()) {
+  <p class="alerta alerta-error" role="alert">{{ errorDescarga() }}</p>
+}
+<section class="tarjeta" aria-labelledby="t-ranking" [attr.aria-busy]="cargando()">
+  <div class="tarjeta-cabecera">
+    <h2 id="t-ranking">Ranking</h2>
+    @if (resultado(); as r) {
+      <p class="texto-auxiliar">{{ periodo() }} · {{ r.total }} {{ r.total === 1 ? 'cliente' : 'clientes' }}</p>
+    }
+    @if (resultado()?.total) {
+      <button type="button" class="btn btn-secundario descargar" (click)="descargar()" [disabled]="descargando()">
+        {{ descargando() ? 'Descargando…' : 'Descargar CSV' }}
+      </button>
+    }
+  </div>
+
+  @if (resultado(); as r) {
+    @if (r.items.length > 0) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col" class="num">#</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Nivel</th>
+              <th scope="col" class="num">Visitas</th>
+              <th scope="col" class="num">Puntos ganados</th>
+              <th scope="col">Juego más visitado</th>
+              @if (esAdmin()) {
+                <th scope="col" class="num">Gasto</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of r.items; track f.id_cliente) {
+              <tr [class.podio]="f.posicion <= 3">
+                <td class="num posicion">{{ f.posicion }}</td>
+                <td>{{ f.nombres }} {{ f.apellidos }}</td>
+                <td>{{ f.segmento ?? 'Sin nivel' }}</td>
+                <td class="num">{{ f.visitas | number }}</td>
+                <td class="num">{{ f.puntos | number }}</td>
+                <td>{{ f.juego ?? 'Sin juego registrado' }}</td>
+                @if (esAdmin()) {
+                  <td class="num">S/ {{ f.gasto | number: '1.2-2' }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [pagina]="r.pagina" [tamano]="r.tamano" [total]="r.total" (cambiar)="cargar($event)" />
+    } @else {
+      <p class="vacio">No hay clientes con actividad en ese periodo. Prueba con un rango de fechas más amplio o quita filtros.</p>
+    }
+  } @else if (cargando()) {
+    <p class="texto-secundario" role="status">Cargando el reporte…</p>
+  }
+</section>

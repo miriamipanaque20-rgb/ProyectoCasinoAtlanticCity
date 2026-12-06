@@ -1,0 +1,64 @@
+// Sistema de diseño de Atlantic City (documento del proyecto, Anexo 1).
+// Todos los colores, fuentes y medidas de la app salen de aquí.
+
+:root {
+  // Color y superficies
+  --color-fondo: #f3f6fb;
+  --color-tarjeta: #ffffff;
+  --color-navegacion: #0b1f4b;
+  --color-navy-medio: #153270;
+  --color-accion: #1e4fd8;
+  --color-accion-hover: #1a43b8;
+  --color-dorado: #e7c45a;
+  --color-dorado-hover: #ddb646;
+  --color-texto: #0f1f3d;
+  --color-texto-secundario: #5b6b8c;
+  --color-texto-sobre-navy: #ffffff;
+  --color-texto-sobre-navy-suave: #b7c3dd;
+  --color-borde: #dce3ef;
+  --color-linea: #e4eaf4;
+  --color-borde-boton: #c5d0e4;
+  --color-cabecera-tabla: #f3f6fb;
+
+  // Estados (insignias)
+  --estado-exito-fondo: #e3f4ea;
+  --estado-exito-texto: #1f7a45;
+  --estado-info-fondo: #e6eefc;
+  --estado-info-texto: #1e4fd8;
+  --estado-alerta-fondo: #fcf1d6;
+  --estado-alerta-texto: #7a5600;
+  --estado-error-fondo: #fde4e4;
+  --estado-error-texto: #b42318;
+
+  // Tipografía
+  --fuente-titulos: 'Poppins', system-ui, sans-serif;
+  --fuente-cuerpo: 'DM Sans', system-ui, sans-serif;
+  --texto-titulo-pagina: 28px;
+  --texto-titulo-seccion: 18px;
+  --texto-titulo-tarjeta: 16px;
+  --texto-cuerpo: 14px;
+  --texto-auxiliar: 12px;
+  --texto-cifra: 30px;
+
+  // Medidas
+  --margen-pagina: 40px;
+  --ancho-sidebar: 240px;
+  --radio-tarjeta: 14px;
+  --padding-tarjeta: 20px;
+  --alto-boton: 44px;
+  --radio-boton: 10px;
+  --alto-menu: 44px;
+  --radio-menu: 8px;
+  --radio-campo: 10px;
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+
+  --foco: 0 0 0 3px rgba(30, 79, 216, 0.35);
+}
+
+// Puntos de quiebre
+$movil: 900px;

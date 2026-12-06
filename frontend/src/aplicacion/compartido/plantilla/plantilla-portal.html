@@ -1,0 +1,73 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<div class="portal">
+  <aside class="sidebar" [class.abierto]="menuAbierto()">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">AC</span>
+      <span class="marca-texto">
+        <strong>Atlantic City</strong>
+        <small>Portal único</small>
+      </span>
+      <button type="button" class="boton-icono solo-movil" (click)="cerrarMenu()" aria-label="Cerrar menú">
+        <app-icono nombre="cerrar" />
+      </button>
+    </div>
+
+    <nav [attr.aria-label]="seccion()">
+      <p class="seccion">{{ seccion() }}</p>
+      <ul>
+        @for (opcion of menu(); track opcion.ruta) {
+          <li>
+            <a
+              [routerLink]="opcion.ruta"
+              routerLinkActive="activo"
+              ariaCurrentWhenActive="page"
+              (click)="cerrarMenu()"
+            >
+              <app-icono [nombre]="opcion.icono" />
+              {{ opcion.etiqueta }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="usuario">
+      <strong>{{ usuarioNombre() }}</strong>
+      <span>{{ usuarioDetalle() }}</span>
+      <a routerLink="/cuenta/contrasena" class="cuenta">Cambiar contraseña</a>
+      <button type="button" class="salir" (click)="salir.emit()">
+        <app-icono nombre="salir" />
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  @if (menuAbierto()) {
+    <div class="velo solo-movil" (click)="cerrarMenu()" aria-hidden="true"></div>
+  }
+
+  <div class="principal">
+    <header class="cabecera">
+      <button type="button" class="boton-icono solo-movil" (click)="alternarMenu()" aria-label="Abrir menú"
+        [attr.aria-expanded]="menuAbierto()">
+        <app-icono nombre="menu" />
+      </button>
+      <p class="ubicacion texto-auxiliar">
+        Portal único
+        @for (parte of ubicacion(); track $index) {
+          <span aria-hidden="true">/</span> {{ parte }}
+        }
+      </p>
+      <div class="cabecera-derecha">
+        <ng-content select="[cabecera]" />
+        <span class="texto-auxiliar fecha">{{ hoy | date: "d 'de' MMMM 'de' y" }}</span>
+        <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+      </div>
+    </header>
+
+    <main id="contenido" class="contenido" tabindex="-1">
+      <ng-content />
+    </main>
+  </div>
+</div>

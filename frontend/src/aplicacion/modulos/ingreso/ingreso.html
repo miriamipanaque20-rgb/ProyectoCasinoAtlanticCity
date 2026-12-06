@@ -1,0 +1,104 @@
+<div class="ingreso">
+  <section class="presentacion">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">AC</span>
+      <span class="marca-texto"><strong>Atlantic City</strong><small>Portal único</small></span>
+    </div>
+    <div class="mensaje">
+      <p class="saludo">Bienvenido a Atlantic City</p>
+      <h1>Un solo portal, tu propia vista</h1>
+      <p>Tu experiencia y nuestro equipo, conectados en un mismo lugar.</p>
+    </div>
+    <p class="pie">© 2026 Atlantic City · Lima, Perú</p>
+  </section>
+
+  <main class="acceso">
+    <div class="tarjeta panel">
+      <h2>¿Cómo quieres ingresar?</h2>
+      <p class="texto-secundario">Elige tu perfil. Cada ruta tiene su propio acceso seguro.</p>
+
+      @if (motivo() === 'sesion') {
+        <p class="alerta alerta-error" role="status">Tu sesión terminó. Vuelve a ingresar para continuar.</p>
+      }
+
+      <div class="vias">
+        <form class="via" [formGroup]="formCliente" (ngSubmit)="ingresarCliente()" novalidate aria-labelledby="t-cliente">
+          <span class="etiqueta-perfil">Soy cliente</span>
+          <h3 id="t-cliente">Tu próxima experiencia</h3>
+          <p class="texto-auxiliar">Consulta tus puntos, promociones y el estado de tus solicitudes.</p>
+
+          @if (errorCliente()) {
+            <p class="alerta alerta-error" role="alert">{{ errorCliente() }}</p>
+          }
+
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" type="email" formControlName="correo" autocomplete="username"
+              [attr.aria-invalid]="invalido('cliente', 'correo')" aria-describedby="correo-error" />
+            @if (invalido('cliente', 'correo')) {
+              <span class="error-campo" id="correo-error">Escribe un correo válido.</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="password-cliente">Contraseña</label>
+            <input id="password-cliente" type="password" formControlName="password" autocomplete="current-password"
+              [attr.aria-invalid]="invalido('cliente', 'password')" />
+            @if (invalido('cliente', 'password')) {
+              <span class="error-campo">Escribe tu contraseña.</span>
+            }
+          </div>
+          <button type="submit" class="btn btn-primario" [disabled]="enviandoCliente()">
+            {{ enviandoCliente() ? 'Ingresando…' : 'Ingresar como cliente' }}
+          </button>
+          <p class="texto-auxiliar nota">¿Aún no tienes una cuenta? Regístrate en recepción.</p>
+        </form>
+
+        <form class="via" [formGroup]="formEmpleado" (ngSubmit)="ingresarEmpleado()" novalidate aria-labelledby="t-empleado">
+          <span class="etiqueta-perfil">Soy empleado</span>
+          <h3 id="t-empleado">Tu gerencia, conectada</h3>
+          <p class="texto-auxiliar">Selecciona tu gerencia e ingresa con tus credenciales.</p>
+
+          @if (errorEmpleado()) {
+            <p class="alerta alerta-error" role="alert">{{ errorEmpleado() }}</p>
+          }
+
+          <fieldset class="campo gerencias">
+            <legend>Gerencia</legend>
+            <div class="chips">
+              @for (g of gerencias(); track g.id_gerencia) {
+                <label class="chip">
+                  <input type="radio" formControlName="id_gerencia" [value]="g.id_gerencia" />
+                  <span>{{ g.nombre }}</span>
+                </label>
+              }
+            </div>
+            @if (invalido('empleado', 'id_gerencia')) {
+              <span class="error-campo">Selecciona tu gerencia.</span>
+            }
+          </fieldset>
+          <div class="campo">
+            <label for="codigo">Código de empleado</label>
+            <input id="codigo" type="text" formControlName="codigo" autocomplete="username" placeholder="EMP001"
+              [attr.aria-invalid]="invalido('empleado', 'codigo')" />
+            @if (invalido('empleado', 'codigo')) {
+              <span class="error-campo">Escribe tu código de empleado.</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="password-empleado">Contraseña</label>
+            <input id="password-empleado" type="password" formControlName="password" autocomplete="current-password"
+              [attr.aria-invalid]="invalido('empleado', 'password')" />
+            @if (invalido('empleado', 'password')) {
+              <span class="error-campo">Escribe tu contraseña.</span>
+            }
+          </div>
+          <button type="submit" class="btn btn-primario" [disabled]="enviandoEmpleado()">
+            {{ enviandoEmpleado() ? 'Ingresando…' : 'Ingresar como empleado' }}
+          </button>
+        </form>
+      </div>
+
+      <p class="texto-auxiliar privacidad">Tus datos se usan únicamente para gestionar tu experiencia en el portal.</p>
+    </div>
+  </main>
+</div>

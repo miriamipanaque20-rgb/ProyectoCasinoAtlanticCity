@@ -1,0 +1,94 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Segmentos</h1>
+    <p>Niveles calculados con las visitas y el gasto de los últimos 90 días.</p>
+  </div>
+  <button type="button" class="btn btn-primario" (click)="recalcular()" [disabled]="recalculando()">
+    {{ recalculando() ? 'Recalculando…' : 'Recalcular ahora' }}
+  </button>
+</div>
+
+@if (aviso()) {
+  <p class="alerta alerta-exito" role="status">{{ aviso() }}</p>
+}
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+
+@if (datos(); as d) {
+  <div class="niveles" role="group" aria-label="Filtrar por segmento">
+    <button type="button" class="nivel" [class.activo]="idSegmento === null" [attr.aria-pressed]="idSegmento === null"
+      (click)="elegirSegmento(null)">
+      <span class="texto-auxiliar">Todos</span>
+      <span class="cifra">{{ totalClientes() }}</span>
+    </button>
+    @for (s of d.segmentos; track s.id_segmento) {
+      <button type="button" class="nivel" [class.activo]="idSegmento === s.id_segmento"
+        [attr.aria-pressed]="idSegmento === s.id_segmento" (click)="elegirSegmento(s.id_segmento)">
+        <span class="texto-auxiliar">{{ s.segmento }}</span>
+        <span class="cifra">{{ s.clientes }}</span>
+      </button>
+    }
+  </div>
+  @if (d.ultima_ejecucion; as u) {
+    <p class="texto-auxiliar ultima">
+      Último recálculo: {{ u.fecha | date: "d 'de' MMMM, HH:mm" }} ({{ u.origen === 'Automatico' ? 'automático' : 'a pedido' }},
+      {{ u.cambios }} {{ u.cambios === 1 ? 'cambio' : 'cambios' }}).
+    </p>
+  }
+}
+
+<section class="tarjeta" aria-labelledby="t-clientes">
+  <div class="tarjeta-cabecera">
+    <h2 id="t-clientes">Clientes</h2>
+    <div class="campo filtro">
+      <label for="juego">Afinidad de juego</label>
+      <select id="juego" [(ngModel)]="idJuego" (ngModelChange)="cargarClientes(1)">
+        <option [ngValue]="null">Todos los juegos</option>
+        @for (j of juegos(); track j.id_juego) {
+          <option [ngValue]="j.id_juego">{{ j.nombre }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (clientes(); as c) {
+    @if (c.items.length > 0) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Cliente</th>
+              <th scope="col">Nivel</th>
+              <th scope="col">Desde</th>
+              <th scope="col" class="num">Visitas (90 días)</th>
+              <th scope="col">Afinidad</th>
+              @if (esAdmin()) {
+                <th scope="col" class="num">Gasto (90 días)</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of c.items; track f.id_cliente) {
+              <tr>
+                <td>{{ f.nombres }} {{ f.apellidos }}</td>
+                <td>{{ f.segmento }}</td>
+                <td class="sin-salto">{{ f.segmento_desde | date: 'd MMM y' }}</td>
+                <td class="num">{{ f.visitas_90 }}</td>
+                <td>{{ f.afinidad ?? 'Sin juego registrado' }}</td>
+                @if (esAdmin()) {
+                  <td class="num">S/ {{ f.gasto_90 | number: '1.2-2' }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [pagina]="c.pagina" [tamano]="c.tamano" [total]="c.total" (cambiar)="cargarClientes($event)" />
+    } @else {
+      <p class="vacio">No hay clientes con estos filtros.</p>
+    }
+  } @else if (!error()) {
+    <p class="texto-secundario" role="status">Cargando clientes…</p>
+  }
+</section>

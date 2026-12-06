@@ -1,0 +1,90 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Historial de puntos</h1>
+    <p>Cada experiencia cuenta. Revisa tus acumulaciones y canjes.</p>
+  </div>
+  @if (saldo() !== null) {
+    <div class="tarjeta saldo">
+      <p class="texto-auxiliar">Saldo disponible</p>
+      <p class="cifra">{{ saldo() | number }} pts</p>
+    </div>
+  }
+</div>
+
+<form class="tarjeta filtros" [formGroup]="filtros" (ngSubmit)="aplicar()" aria-label="Filtros del historial">
+  <div class="campo">
+    <label for="desde">Desde</label>
+    <input id="desde" type="date" formControlName="desde" />
+  </div>
+  <div class="campo">
+    <label for="hasta">Hasta</label>
+    <input id="hasta" type="date" formControlName="hasta" />
+  </div>
+  <div class="campo">
+    <label for="tipo">Tipo de movimiento</label>
+    <select id="tipo" formControlName="tipo">
+      <option value="">Todos</option>
+      <option value="Acumulacion">Acumulación</option>
+      <option value="Canje">Canje</option>
+      <option value="Ajuste">Ajuste</option>
+    </select>
+  </div>
+  <div class="campo">
+    <label for="concepto">Buscar concepto</label>
+    <input id="concepto" type="search" formControlName="concepto" placeholder="Por ejemplo, visita" maxlength="150" />
+  </div>
+  <div class="acciones">
+    <button type="submit" class="btn btn-primario">Aplicar filtros</button>
+    @if (hayFiltros()) {
+      <button type="button" class="btn btn-secundario" (click)="limpiar()">Quitar filtros</button>
+    }
+  </div>
+</form>
+
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+
+<section class="tarjeta" aria-labelledby="t-movimientos" [attr.aria-busy]="cargando()">
+  <h2 id="t-movimientos" class="solo-lectores">Movimientos</h2>
+  @if (resultado(); as r) {
+    @if (r.items.length > 0) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Concepto</th>
+              <th scope="col">Tipo</th>
+              <th scope="col" class="num">Puntos</th>
+              <th scope="col" class="num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of r.items; track m.id_movimiento) {
+              <tr>
+                <td class="sin-salto">{{ m.fecha | date: 'd MMM y · HH:mm' }}</td>
+                <td>{{ m.concepto }}</td>
+                <td>{{ etiquetaMovimiento[m.tipo_movimiento] }}</td>
+                <td class="num" [class.negativo]="m.puntos < 0">{{ m.puntos > 0 ? '+' : '' }}{{ m.puntos | number }}</td>
+                <td class="num">{{ m.saldo | number }} pts</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [pagina]="r.pagina" [tamano]="r.tamano" [total]="r.total" (cambiar)="cargar($event)" />
+    } @else {
+      <div class="vacio">
+        @if (hayFiltros()) {
+          <p>Ningún movimiento coincide con estos filtros.</p>
+          <button type="button" class="btn btn-secundario" (click)="limpiar()">Quitar filtros</button>
+        } @else {
+          <p>Aún no tienes movimientos. Tu primera visita a sala suma 50 puntos.</p>
+        }
+      </div>
+    }
+  } @else if (cargando()) {
+    <p class="texto-secundario" role="status">Cargando movimientos…</p>
+  }
+</section>

@@ -1,0 +1,74 @@
+<form [formGroup]="form" (ngSubmit)="enviarFormulario()" novalidate>
+  <div class="fila">
+    <div class="campo">
+      <label for="tipo">Tipo</label>
+      <select id="tipo" formControlName="tipo">
+        @for (t of tipos; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="categoria">Categoría</label>
+      <select id="categoria" formControlName="id_categoria" [attr.aria-invalid]="invalido('id_categoria')">
+        <option [ngValue]="0" disabled>Elige una categoría</option>
+        @for (c of categorias(); track c.id_categoria) {
+          <option [ngValue]="c.id_categoria">{{ c.nombre }}</option>
+        }
+      </select>
+      @if (invalido('id_categoria')) {
+        <span class="error-campo">Elige una categoría.</span>
+      }
+    </div>
+  </div>
+
+  <div class="campo">
+    <label for="asunto">Asunto</label>
+    <input id="asunto" type="text" formControlName="asunto" maxlength="150"
+      placeholder="Por ejemplo, consulta sobre los puntos de mi visita" [attr.aria-invalid]="invalido('asunto')" />
+    @if (invalido('asunto')) {
+      <span class="error-campo">Escribe el asunto.</span>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="descripcion">Descripción</label>
+    <textarea id="descripcion" formControlName="descripcion" maxlength="500" rows="4"
+      placeholder="Cuéntanos qué pasó, cuándo y en qué sala." [attr.aria-invalid]="invalido('descripcion')"
+      aria-describedby="descripcion-contador"></textarea>
+    <span class="ayuda" id="descripcion-contador">{{ form.controls.descripcion.value.length }} de 500 caracteres</span>
+    @if (invalido('descripcion')) {
+      <span class="error-campo">Escribe la descripción.</span>
+    }
+  </div>
+
+  <div class="campo">
+    <span class="etiqueta">Comprobantes (opcional)</span>
+    @if (archivos().length < maxAdjuntos) {
+      <label class="selector" for="archivos">
+        Adjuntar archivo
+        <input id="archivos" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple
+          (change)="agregarArchivos($event)" />
+      </label>
+    }
+    <span class="ayuda">PDF, JPG o PNG · máximo 5 MB por archivo · hasta 3 archivos</span>
+    @if (errorArchivos()) {
+      <span class="error-campo" role="alert">{{ errorArchivos() }}</span>
+    }
+    @if (archivos().length > 0) {
+      <ul class="archivos">
+        @for (a of archivos(); track $index) {
+          <li>
+            <span>{{ a.name }} <small class="texto-auxiliar">· {{ tamanoLegible(a.size) }}</small></span>
+            <button type="button" class="btn-enlace" (click)="quitarArchivo($index)"
+              [attr.aria-label]="'Quitar ' + a.name">Quitar</button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+    {{ enviando() ? 'Enviando…' : textoBoton() }}
+  </button>
+</form>

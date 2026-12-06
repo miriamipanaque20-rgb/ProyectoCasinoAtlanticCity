@@ -1,0 +1,88 @@
+@let c = caso();
+<div class="pagina-cabecera">
+  <div>
+    <p class="texto-auxiliar">{{ c.numero_caso }} · {{ c.tipo }} · {{ c.categoria }}</p>
+    <h1>{{ c.asunto }}</h1>
+    <p>Registrado el {{ c.fecha_registro | date: "d 'de' MMMM 'de' y, HH:mm" }}</p>
+  </div>
+  <app-insignia-estado [estado]="c.estado" />
+</div>
+
+<div class="rejilla">
+  <div class="columna">
+    <section class="tarjeta" aria-labelledby="t-descripcion">
+      <h2 id="t-descripcion">Descripción</h2>
+      @if (mostrarCliente()) {
+        <p class="texto-auxiliar cliente">Cliente: {{ c.cliente }} · DNI {{ c.dni_cliente }}</p>
+      }
+      <p class="texto-largo">{{ c.descripcion }}</p>
+    </section>
+
+    @if (c.estado === 'Resuelta') {
+      <section class="tarjeta solucion" aria-labelledby="t-solucion">
+        <h2 id="t-solucion">Solución</h2>
+        <p class="texto-largo">{{ c.respuesta_solucion }}</p>
+        <p class="texto-auxiliar">Cerrado el {{ c.fecha_cierre | date: "d 'de' MMMM 'de' y, HH:mm" }}</p>
+      </section>
+    } @else if (c.respuesta_solucion) {
+      <section class="tarjeta solucion-anterior" aria-labelledby="t-solucion">
+        <h2 id="t-solucion">Solución anterior</h2>
+        <p class="texto-largo">{{ c.respuesta_solucion }}</p>
+        <p class="texto-auxiliar">El caso se reabrió: esta solución no resolvió el problema.</p>
+      </section>
+    }
+
+    <ng-content />
+  </div>
+
+  <div class="columna">
+    <section class="tarjeta" aria-labelledby="t-historial">
+      <h2 id="t-historial">Historial</h2>
+      <ol class="historial">
+        @for (h of c.historial; track h.id_historial) {
+          <li [class.comentario]="h.tipo === 'Comentario'" [class.del-cliente]="h.es_cliente">
+            @if (h.tipo === 'Comentario') {
+              <span class="marca-comentario">{{ h.es_cliente ? 'Cliente' : 'Atención' }}</span>
+            } @else {
+              <app-insignia-estado [estado]="h.estado_nuevo" />
+            }
+            <div>
+              @if (h.tipo === 'Comentario') {
+                <p class="texto-largo">{{ h.comentario }}</p>
+              } @else {
+                <p>{{ textoCambio(h) }}</p>
+                @if (h.comentario && h.estado_anterior) {
+                  <p class="texto-secundario">{{ h.comentario }}</p>
+                }
+              }
+              <p class="texto-auxiliar">{{ h.fecha_cambio | date: 'd MMM y, HH:mm' }}{{ autor(h) ? ' · ' + autor(h) : '' }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+      @if (c.responsable) {
+        <p class="texto-auxiliar responsable">Responsable: {{ c.responsable }}</p>
+      }
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-adjuntos">
+      <h2 id="t-adjuntos">Adjuntos</h2>
+      @if (errorDescarga()) {
+        <p class="alerta alerta-error" role="alert">{{ errorDescarga() }}</p>
+      }
+      @if (c.adjuntos.length > 0) {
+        <ul class="adjuntos">
+          @for (a of c.adjuntos; track a.id_adjunto) {
+            <li>
+              <span>{{ a.nombre_archivo }} <small class="texto-auxiliar">· {{ a.tipo_archivo }}</small></span>
+              <button type="button" class="btn-enlace" (click)="descargar(a)"
+                [attr.aria-label]="'Descargar ' + a.nombre_archivo">Descargar</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="texto-secundario">Este caso no tiene archivos adjuntos.</p>
+      }
+    </section>
+  </div>
+</div>

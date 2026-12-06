@@ -1,0 +1,199 @@
+<a routerLink="/marketing/promociones" class="volver">Volver a promociones</a>
+
+<div class="pagina-cabecera">
+  <div>
+    @if (promocion(); as p) {
+      <p class="texto-auxiliar">{{ p.codigo }}{{ p.autor ? ' · creada por ' + p.autor : '' }}</p>
+      <h1>{{ p.nombre }}</h1>
+      <p>{{ p.segmentos }} · del {{ p.fecha_inicio | date: "d 'de' MMMM" }} al {{ p.fecha_fin | date: "d 'de' MMMM 'de' y" }}</p>
+    } @else {
+      <h1>Crear promoción</h1>
+      <p>Queda en Borrador hasta que el Administrador la apruebe.</p>
+    }
+  </div>
+  @if (promocion(); as p) {
+    <app-insignia-estado [estado]="p.estado" [texto]="p.estado === 'Borrador' ? 'Por aprobar' : p.estado" />
+  }
+</div>
+
+@if (aviso()) {
+  <p class="alerta alerta-exito" role="status">{{ aviso() }}</p>
+}
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+@if (promocion(); as p) {
+  @if (p.estado === 'Suspendida') {
+    <p class="alerta alerta-revision" role="note">
+      <strong>Suspendida el {{ p.fecha_suspension | date: "d 'de' MMMM, HH:mm" }}:</strong> {{ p.motivo_suspension }}.
+      Los clientes ya no la ven; los códigos que ya se emitieron siguen sirviendo hasta el {{ p.fecha_fin | date: "d 'de' MMMM" }}.
+    </p>
+  }
+}
+@if (promocion()?.estado === 'Borrador' && promocion()?.observacion_revision) {
+  <p class="alerta alerta-revision" role="note">
+    <strong>El Administrador devolvió esta promoción:</strong> {{ promocion()?.observacion_revision }}
+  </p>
+}
+
+<div class="rejilla">
+  @if (editable()) {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate aria-label="Datos de la promoción">
+      <div class="fila">
+        <div class="campo">
+          <label for="codigo">Código</label>
+          <input id="codigo" formControlName="codigo" maxlength="20" placeholder="PROMO005" [attr.aria-invalid]="invalido('codigo')" />
+        </div>
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" formControlName="nombre" maxlength="100" [attr.aria-invalid]="invalido('nombre')" />
+        </div>
+      </div>
+      <div class="campo">
+        <label for="descripcion">Descripción para el cliente</label>
+        <textarea id="descripcion" formControlName="descripcion" maxlength="500" rows="3"
+          [attr.aria-invalid]="invalido('descripcion')"></textarea>
+      </div>
+      <div class="fila tres">
+        <div class="campo">
+          <label for="descuento">Descuento (%)</label>
+          <input id="descuento" type="number" formControlName="descuento" min="0" max="100" step="0.5"
+            [attr.aria-invalid]="invalido('descuento')" />
+        </div>
+        <div class="campo">
+          <label for="puntos">Puntos requeridos</label>
+          <input id="puntos" type="number" formControlName="puntos_requeridos" min="0" [attr.aria-invalid]="invalido('puntos_requeridos')" />
+        </div>
+        <div class="campo">
+          <label for="cupos">Cupos</label>
+          <input id="cupos" type="number" formControlName="cupos" min="1" [attr.aria-invalid]="invalido('cupos')" />
+        </div>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="inicio">Fecha de inicio</label>
+          <input id="inicio" type="date" formControlName="fecha_inicio" />
+        </div>
+        <div class="campo">
+          <label for="fin">Fecha de fin</label>
+          <input id="fin" type="date" formControlName="fecha_fin" [attr.aria-invalid]="fechasInvertidas()" />
+          @if (fechasInvertidas()) {
+            <span class="error-campo">La fecha de fin no puede ser anterior a la fecha de inicio.</span>
+          }
+        </div>
+      </div>
+      <div class="fila tres">
+        <div class="campo">
+          <label for="aplica-a">Se aplica en</label>
+          <select id="aplica-a" formControlName="aplica_a">
+            @for (o of opcionesAplicaA; track o) {
+              <option [value]="o">{{ o === 'Todos' ? 'Todos los consumos' : o }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label for="tope">Tope de descuento (S/)</label>
+          <input id="tope" type="number" formControlName="tope_descuento" min="0.01" max="100000" step="0.01"
+            inputmode="decimal" placeholder="Sin tope" aria-describedby="ayuda-tope" [attr.aria-invalid]="invalido('tope_descuento')" />
+          <span id="ayuda-tope" class="ayuda">Opcional. La caja no descuenta más que este monto.</span>
+        </div>
+        <div class="campo">
+          <label for="juego">Solo para quienes juegan</label>
+          <select id="juego" formControlName="id_juego" aria-describedby="ayuda-juego">
+            <option [ngValue]="null">Todo el segmento</option>
+            @for (j of juegos(); track j.id_juego) {
+              <option [ngValue]="j.id_juego">{{ j.nombre }}</option>
+            }
+          </select>
+          <span id="ayuda-juego" class="ayuda">Según su juego más visitado en 90 días.</span>
+        </div>
+      </div>
+      <fieldset class="campo segmentos">
+        <legend>Segmentos que la reciben</legend>
+        <div class="opciones">
+          @for (s of segmentos(); track s.id_segmento) {
+            <label class="opcion">
+              <input type="checkbox" [checked]="elegidos().includes(s.id_segmento)"
+                (change)="alternarSegmento(s.id_segmento, $any($event.target).checked)" />
+              {{ s.segmento }} <span class="texto-auxiliar">({{ s.clientes }})</span>
+            </label>
+          }
+        </div>
+        @if (intento() && elegidos().length === 0) {
+          <span class="error-campo">Elige al menos un segmento.</span>
+        }
+      </fieldset>
+      @if (intento() && form.invalid) {
+        <p class="error-campo">Revisa los campos marcados: todos son obligatorios.</p>
+      }
+      <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : esNueva() ? 'Crear promoción' : 'Guardar cambios' }}
+      </button>
+    </form>
+  } @else if (promocion(); as p) {
+    <section class="tarjeta" aria-labelledby="t-datos">
+      <h2 id="t-datos">Datos de la promoción</h2>
+      <p class="descripcion">{{ p.descripcion }}</p>
+      <dl class="datos">
+        <dt>Descuento</dt><dd>{{ p.descuento | number: '1.0-2' }}%</dd>
+        <dt>Se aplica en</dt><dd>{{ p.aplica_a === 'Todos' ? 'Todos los consumos' : p.aplica_a }}</dd>
+        <dt>Tope</dt><dd>{{ p.tope_descuento ? 'S/ ' + (p.tope_descuento | number: '1.2-2') : 'Sin tope' }}</dd>
+        <dt>Dirigida a</dt><dd>{{ p.juego ? 'Quienes juegan ' + p.juego : 'Todo el segmento' }}</dd>
+        <dt>Puntos requeridos</dt><dd>{{ p.puntos_requeridos | number }}</dd>
+        <dt>Cupos disponibles</dt><dd>{{ p.cupos_disponibles }} de {{ p.cupos }}</dd>
+        <dt>Canjes</dt><dd>{{ p.canjes }}</dd>
+        @if (p.fecha_aprobacion) {
+          <dt>Aprobada</dt><dd>{{ p.fecha_aprobacion | date: "d 'de' MMMM 'de' y, HH:mm" }}</dd>
+        }
+      </dl>
+      <p class="texto-auxiliar">Solo se editan promociones en Borrador.</p>
+    </section>
+  }
+
+  @if (promocion(); as p) {
+    @if (p.estado === 'Aprobada' || p.estado === 'Activa') {
+      <section class="tarjeta revision" aria-labelledby="t-suspender">
+        <h2 id="t-suspender">Suspender</h2>
+        <p class="texto-secundario">
+          Úsalo si la promoción tiene un error. Deja de mostrarse y nadie más la puede canjear; quienes ya tienen su código
+          lo pueden usar hasta su vencimiento.{{ p.estado === 'Activa' ? ' Se avisa a los clientes que la recibieron.' : '' }}
+        </p>
+        <div class="campo">
+          <label for="motivo-suspension">Motivo</label>
+          <textarea id="motivo-suspension" rows="3" maxlength="300" [(ngModel)]="motivoSuspension"
+            [attr.aria-invalid]="intentoSuspender() && !motivoSuspension.trim()"></textarea>
+          @if (intentoSuspender() && !motivoSuspension.trim()) {
+            <span class="error-campo">El motivo es obligatorio para suspender la promoción.</span>
+          }
+        </div>
+        <button type="button" class="btn btn-peligro" (click)="suspender()" [disabled]="guardando()">Suspender promoción</button>
+      </section>
+    } @else if (p.estado === 'Suspendida' && esAdmin()) {
+      <section class="tarjeta revision" aria-labelledby="t-reactivar">
+        <h2 id="t-reactivar">Reactivar</h2>
+        <p class="texto-secundario">
+          Vuelve a mostrarse a los clientes si sigue dentro de sus fechas y tiene cupos. Quienes la recibieron y no la
+          canjearon reciben un aviso.
+        </p>
+        <button type="button" class="btn btn-primario" (click)="reactivar()" [disabled]="guardando()">Reactivar promoción</button>
+      </section>
+    }
+  }
+
+  @if (esAdmin() && promocion()?.estado === 'Borrador') {
+    <section class="tarjeta revision" aria-labelledby="t-revision">
+      <h2 id="t-revision">Revisión</h2>
+      <p class="texto-secundario">Al aprobarla, si hoy está dentro de sus fechas, se activa y se avisa a los clientes de sus segmentos.</p>
+      <button type="button" class="btn btn-primario" (click)="aprobar()" [disabled]="guardando()">Aprobar promoción</button>
+      <div class="campo devolver">
+        <label for="observacion">Observación para Marketing</label>
+        <textarea id="observacion" rows="3" maxlength="500" [(ngModel)]="observacion"
+          [attr.aria-invalid]="intentoDevolver() && !observacion.trim()"></textarea>
+        @if (intentoDevolver() && !observacion.trim()) {
+          <span class="error-campo">La observación es obligatoria para devolver la promoción.</span>
+        }
+      </div>
+      <button type="button" class="btn btn-secundario" (click)="devolver()" [disabled]="guardando()">Devolver a Marketing</button>
+    </section>
+  }
+</div>

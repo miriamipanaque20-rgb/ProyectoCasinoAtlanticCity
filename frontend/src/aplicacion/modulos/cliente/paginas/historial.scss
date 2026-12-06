@@ -1,0 +1,23 @@
+.saldo {
+  padding: var(--espacio-3) var(--padding-tarjeta);
+  min-width: 200px;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0 var(--espacio-4);
+  align-items: end;
+  margin-bottom: var(--espacio-4);
+
+  .acciones {
+    display: flex;
+    gap: var(--espacio-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--espacio-4);
+  }
+}
+
+.negativo {
+  color: var(--estado-error-texto);
+}

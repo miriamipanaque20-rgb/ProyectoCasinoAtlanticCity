@@ -1,0 +1,317 @@
+<a routerLink="/servicio-cliente/clientes" class="volver">Volver a clientes</a>
+
+@if (registrado()) {
+  <p class="alerta alerta-exito" role="status">Cliente registrado. Ya puede ingresar al portal con su correo y la contraseña inicial.</p>
+}
+@if (aviso()) {
+  <p class="alerta alerta-exito" role="status">{{ aviso() }}</p>
+}
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+
+@if (perfil(); as p) {
+  <div class="pagina-cabecera">
+    <div>
+      <h1>{{ p.nombres }} {{ p.apellidos }}</h1>
+      <p>Cliente desde el {{ p.fecha_registro | date: "d 'de' MMMM 'de' y" }}</p>
+    </div>
+    <div class="indicadores">
+      <div class="tarjeta indicador">
+        <p class="texto-auxiliar">Nivel</p>
+        <p class="cifra">{{ p.segmento ?? 'Sin nivel' }}</p>
+      </div>
+      <div class="tarjeta indicador">
+        <p class="texto-auxiliar">Puntos</p>
+        <p class="cifra">{{ p.saldo | number }}</p>
+        @if (esAdmin()) {
+          <button type="button" class="btn-enlace" (click)="abrirAjuste()">Ajustar puntos</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (p.estado === 'Inactivo') {
+    <section class="tarjeta sin-acceso" aria-labelledby="t-acceso">
+      <div>
+        <h2 id="t-acceso">Este cliente aún no tiene acceso al portal</h2>
+        <p class="texto-secundario">Llegó por importación de archivo. Asígnale una contraseña y compártela con él para que ingrese con su correo.</p>
+      </div>
+      <form [formGroup]="acceso" (ngSubmit)="darAcceso()" novalidate class="form-acceso">
+        <div class="campo">
+          <label for="password-acceso">Contraseña inicial</label>
+          <input id="password-acceso" type="password" formControlName="password" maxlength="128" autocomplete="new-password"
+            [attr.aria-invalid]="acceso.invalid && acceso.touched" aria-describedby="ayuda-acceso" />
+          <span id="ayuda-acceso" [class.error-campo]="acceso.invalid && acceso.touched" [class.texto-auxiliar]="!(acceso.invalid && acceso.touched)">
+            Al menos 8 caracteres, con letras y números.
+          </span>
+        </div>
+        <button type="submit" class="btn btn-primario" [disabled]="activando()">
+          {{ activando() ? 'Activando…' : 'Dar acceso' }}
+        </button>
+      </form>
+    </section>
+  }
+
+  <div class="rejilla">
+    <section class="tarjeta" aria-labelledby="t-contacto">
+      <div class="tarjeta-cabecera">
+        <h2 id="t-contacto">Datos de contacto</h2>
+        @if (!editando()) {
+          <button type="button" class="btn-enlace" (click)="editar()">Editar</button>
+        }
+      </div>
+      @if (editando()) {
+        <form [formGroup]="contacto" (ngSubmit)="guardarContacto()" novalidate>
+          <div class="campo">
+            <label for="nombres">Nombres</label>
+            <input id="nombres" formControlName="nombres" maxlength="80" />
+          </div>
+          <div class="campo">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" formControlName="apellidos" maxlength="100" />
+          </div>
+          <div class="campo">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" type="tel" formControlName="telefono" maxlength="20" placeholder="Escribe el teléfono completo"
+              [attr.aria-invalid]="contacto.controls.telefono.invalid && contacto.controls.telefono.touched" />
+            @if (contacto.controls.telefono.invalid && contacto.controls.telefono.touched) {
+              <span class="error-campo">Escribe un teléfono de 6 a 20 dígitos.</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="correo">Correo</label>
+            <input id="correo" type="email" formControlName="correo" maxlength="100" />
+          </div>
+          <div class="acciones">
+            <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+            </button>
+            <button type="button" class="btn btn-secundario" (click)="editando.set(false)">Cancelar</button>
+          </div>
+        </form>
+      } @else {
+        <dl class="datos">
+          <dt>DNI</dt>
+          <dd>{{ p.dni }}</dd>
+          <dt>Teléfono</dt>
+          <dd>{{ p.telefono }}</dd>
+          <dt>Correo</dt>
+          <dd>{{ p.correo }}</dd>
+          <dt>Acceso al portal</dt>
+          <dd>{{ p.estado === 'Activo' ? 'Activo' : 'Sin acceso' }}</dd>
+          <dt>Referido por</dt>
+          <dd>{{ p.nombre_referente ? p.nombre_referente + ' (DNI ' + p.dni_referente + ')' : 'Nadie' }}</dd>
+        </dl>
+        @if (p.estado === 'Activo' || esAdmin()) {
+          <div class="acceso">
+            @if (mostrarRestablecer()) {
+              <form class="restablecer" (ngSubmit)="restablecer()" aria-label="Restablecer contraseña">
+                <div class="campo">
+                  <label for="temporal">Contraseña temporal</label>
+                  <input id="temporal" name="temporal" type="text" [(ngModel)]="temporal" autocomplete="off" maxlength="128"
+                    aria-describedby="ayuda-temporal" />
+                  <span id="ayuda-temporal" class="ayuda">Al menos 8 caracteres, con letras y números. Entrégala al cliente:
+                    deberá cambiarla al ingresar.</span>
+                </div>
+                <div class="acciones">
+                  <button type="submit" class="btn btn-primario" [disabled]="procesandoAcceso()">Restablecer</button>
+                  <button type="button" class="btn btn-secundario" (click)="mostrarRestablecer.set(false)">Cancelar</button>
+                </div>
+              </form>
+            } @else {
+              @if (p.estado === 'Activo') {
+                <button type="button" class="btn-enlace" (click)="mostrarRestablecer.set(true)">Restablecer contraseña</button>
+              }
+              @if (esAdmin() && p.id_usuario) {
+                <button type="button" class="btn-enlace" [class.peligro]="p.estado === 'Activo'" (click)="cambiarAcceso(p.estado)"
+                  [disabled]="procesandoAcceso()">
+                  {{ p.estado === 'Activo' ? 'Bloquear acceso' : 'Desbloquear acceso' }}
+                </button>
+              }
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-visitas">
+      <h2 id="t-visitas">Visitas</h2>
+      <form class="visita" (ngSubmit)="registrarVisita()">
+        <div class="campo">
+          <label for="juego">Juego principal (opcional)</label>
+          <select id="juego" name="juego" [(ngModel)]="idJuego">
+            <option [ngValue]="null">Sin juego</option>
+            @for (j of juegos(); track j.id_juego) {
+              <option [ngValue]="j.id_juego">{{ j.nombre }}</option>
+            }
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primario" [disabled]="registrandoVisita()">
+          {{ registrandoVisita() ? 'Registrando…' : 'Registrar visita' }}
+        </button>
+      </form>
+      @if (visitas(); as v) {
+        @if (v.items.length > 0) {
+          <ul class="lista">
+            @for (vi of v.items; track vi.id_visita) {
+              <li>
+                <span>{{ vi.fecha_visita | date: 'd MMM y, HH:mm' }}</span>
+                <span class="texto-secundario">{{ vi.juego ?? 'Sin juego' }}{{ vi.empleado ? ' · ' + vi.empleado : '' }}</span>
+              </li>
+            }
+          </ul>
+          <app-paginador [pagina]="v.pagina" [tamano]="v.tamano" [total]="v.total" (cambiar)="cargarVisitas($event)" />
+        } @else {
+          <p class="texto-secundario">Aún no tiene visitas registradas.</p>
+        }
+      }
+    </section>
+  </div>
+
+  <section class="tarjeta comprobantes" aria-labelledby="t-comprobantes">
+    <h2 id="t-comprobantes">Comprobantes de consumo</h2>
+    <p class="texto-secundario">Cada comprobante abona 1 punto por cada S/ 10 del total. No se puede modificar: si tiene un error,
+      anúlalo con el motivo y registra el correcto con otro número.</p>
+    <form [formGroup]="comprobante" (ngSubmit)="registrarComprobante()" novalidate class="form-comprobante">
+      <div class="campo">
+        <label for="tipo-comprobante">Tipo</label>
+        <select id="tipo-comprobante" formControlName="tipo">
+          <option value="Boleta">Boleta</option>
+          <option value="Factura">Factura</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="numero-comprobante">Número</label>
+        <input id="numero-comprobante" formControlName="numero" maxlength="13" placeholder="B001-000123"
+          [attr.aria-invalid]="comprobante.controls.numero.invalid && comprobante.controls.numero.touched" />
+        @if (comprobante.controls.numero.invalid && comprobante.controls.numero.touched) {
+          <span class="error-campo">Usa el formato serie-correlativo, por ejemplo B001-000123.</span>
+        }
+      </div>
+      <div class="campo">
+        <label for="fecha-comprobante">Fecha de emisión</label>
+        <input id="fecha-comprobante" type="date" formControlName="fecha_emision" [max]="hoy"
+          [attr.aria-invalid]="fechaFutura()" />
+        @if (fechaFutura()) {
+          <span class="error-campo">La fecha no puede ser posterior a hoy.</span>
+        }
+      </div>
+      <div class="campo">
+        <label for="total-comprobante">Total (S/)</label>
+        <input id="total-comprobante" type="number" formControlName="total" min="0.01" step="0.01" inputmode="decimal"
+          [attr.aria-invalid]="comprobante.controls.total.invalid && comprobante.controls.total.touched" />
+        @if (comprobante.controls.total.invalid && comprobante.controls.total.touched) {
+          <span class="error-campo">El total debe ser mayor que cero.</span>
+        } @else if (puntosPorAbonar() !== null) {
+          <span class="texto-auxiliar">Abonará {{ puntosPorAbonar() | number }} {{ puntosPorAbonar() === 1 ? 'punto' : 'puntos' }}.</span>
+        }
+      </div>
+      <button type="submit" class="btn btn-primario" [disabled]="registrandoComprobante()">
+        {{ registrandoComprobante() ? 'Registrando…' : 'Registrar comprobante' }}
+      </button>
+    </form>
+    @if (comprobantes(); as lista) {
+      @if (lista.length > 0) {
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Comprobante</th><th scope="col">Emisión</th><th scope="col" class="num">Total</th>
+                <th scope="col" class="num">Puntos</th><th scope="col"><span class="solo-lectores">Estado y acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of lista; track c.id_comprobante) {
+                <tr [class.anulado]="c.estado === 'Anulado'">
+                  <td>{{ c.tipo }} {{ c.numero }}</td>
+                  <td>{{ c.fecha_emision | date: 'd MMM y' }}</td>
+                  <td class="num importe">S/ {{ c.total | number: '1.2-2' }}</td>
+                  <td class="num">{{ c.puntos > 0 ? '+' + c.puntos : '—' }}</td>
+                  <td class="estado-comprobante">
+                    @if (c.estado === 'Anulado') {
+                      <app-insignia-estado estado="Anulado" />
+                      <span class="motivo">{{ c.motivo_anulacion }} · {{ c.fecha_anulacion | date: 'd MMM y' }}</span>
+                    } @else {
+                      <button type="button" class="btn-enlace peligro" (click)="abrirAnulacion(c)">
+                        Anular<span class="solo-lectores"> {{ c.numero }}</span>
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="texto-secundario">Aún no tiene comprobantes registrados.</p>
+      }
+    }
+  </section>
+
+  <section class="tarjeta casos" aria-labelledby="t-casos">
+    <div class="tarjeta-cabecera">
+      <h2 id="t-casos">Casos</h2>
+      <a routerLink="/servicio-cliente/casos/nuevo">Crear caso</a>
+    </div>
+    @if (casos(); as c) {
+      @if (c.items.length > 0) {
+        <app-tabla-casos [casos]="c.items" [mostrarCliente]="false" />
+        <app-paginador [pagina]="c.pagina" [tamano]="c.tamano" [total]="c.total" (cambiar)="cargarCasos($event)" />
+      } @else {
+        <p class="texto-secundario">Este cliente no tiene casos.</p>
+      }
+    }
+  </section>
+} @else if (!error()) {
+  <p class="texto-secundario" role="status">Cargando el perfil…</p>
+}
+
+<!-- Anular un comprobante (requisito `comprobantes`) -->
+<dialog #anulacionDialogo class="dialogo" aria-labelledby="t-anular">
+  @if (porAnular(); as c) {
+    <h2 id="t-anular">Anular {{ c.tipo }} {{ c.numero }}</h2>
+    <p class="texto-secundario">
+      Se descontarán {{ c.puntos > 0 ? c.puntos + ' puntos' : '0 puntos' }} del saldo del cliente y el comprobante dejará de
+      contar como gasto. La anulación no se puede deshacer.
+    </p>
+    <div class="campo">
+      <label for="motivo-anulacion">Motivo</label>
+      <textarea id="motivo-anulacion" rows="3" maxlength="300" [(ngModel)]="motivo"></textarea>
+      <span class="ayuda">Queda registrado en la bitácora. Hasta 300 caracteres.</span>
+    </div>
+    @if (errorDialogo()) {
+      <p class="alerta alerta-error" role="alert">{{ errorDialogo() }}</p>
+    }
+    <div class="acciones">
+      <button type="button" class="btn btn-peligro" (click)="anular(c)" [disabled]="enviando()">
+        {{ enviando() ? 'Anulando…' : 'Anular comprobante' }}
+      </button>
+      <button type="button" class="btn btn-secundario" (click)="anulacionDialogo.close()">Cancelar</button>
+    </div>
+  }
+</dialog>
+
+<!-- Ajuste manual de puntos, solo el Administrador (requisito `puntos-cliente`) -->
+<dialog #ajusteDialogo class="dialogo" aria-labelledby="t-ajuste">
+  <h2 id="t-ajuste">Ajustar puntos</h2>
+  <p class="texto-secundario">Usa un número positivo para sumar y negativo para restar. El saldo no puede quedar por debajo de cero.</p>
+  <div class="campo">
+    <label for="puntos-ajuste">Puntos</label>
+    <input id="puntos-ajuste" type="number" step="1" min="-10000" max="10000" [(ngModel)]="puntosAjuste" />
+    <span class="ayuda">Entre -10,000 y 10,000, distinto de cero.</span>
+  </div>
+  <div class="campo">
+    <label for="motivo-ajuste">Motivo</label>
+    <textarea id="motivo-ajuste" rows="3" maxlength="300" [(ngModel)]="motivo"></textarea>
+  </div>
+  @if (errorDialogo()) {
+    <p class="alerta alerta-error" role="alert">{{ errorDialogo() }}</p>
+  }
+  <div class="acciones">
+    <button type="button" class="btn btn-primario" (click)="ajustar()" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando…' : 'Guardar ajuste' }}
+    </button>
+    <button type="button" class="btn btn-secundario" (click)="ajusteDialogo.close()">Cancelar</button>
+  </div>
+</dialog>

@@ -1,0 +1,96 @@
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+
+@if (datos(); as d) {
+  <div class="pagina-cabecera">
+    <div>
+      <h1>Hola, {{ d.perfil.nombres }}</h1>
+      <p>Nos alegra verte. Tu próxima experiencia comienza aquí.</p>
+    </div>
+  </div>
+
+  <div class="rejilla-datos">
+    <app-tarjeta-dato
+      etiqueta="Saldo disponible"
+      [valor]="(d.perfil.saldo | number) + ' pts'"
+      [detalle]="ultimo() ? 'Último movimiento: ' + (ultimo()!.puntos > 0 ? '+' : '') + (ultimo()!.puntos | number) + ' pts' : 'Aún no tienes movimientos'"
+    />
+    <app-tarjeta-dato
+      etiqueta="Tu nivel de socio"
+      [valor]="d.perfil.segmento ?? 'Sin nivel'"
+      [detalle]="'Cliente desde ' + (d.perfil.fecha_registro | date: 'MMMM \'de\' y')"
+    />
+    <app-tarjeta-dato
+      etiqueta="Promociones para ti"
+      [valor]="d.promociones.length"
+      [detalle]="d.promociones.length === 1 ? 'Disponible para tu nivel' : 'Disponibles para tu nivel'"
+    />
+  </div>
+
+  <section class="banner" aria-labelledby="t-banner">
+    <div>
+      <h2 id="t-banner">Juega, gana y vive la emoción</h2>
+      <p>Cada visita a sala suma puntos para tus próximos beneficios.</p>
+      <a routerLink="/cliente/promociones">Explorar beneficios</a>
+    </div>
+    <span class="emblema" aria-hidden="true">AC</span>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-promos">
+    <div class="tarjeta-cabecera">
+      <h2 id="t-promos">Promociones para ti</h2>
+      @if (d.promociones.length > 0) {
+        <a routerLink="/cliente/promociones">Ver todas</a>
+      }
+    </div>
+    @if (promocionesVisibles().length > 0) {
+      <div class="rejilla-promos">
+        @for (p of promocionesVisibles(); track p.id_promocion) {
+          <app-tarjeta-promocion [promocion]="p" [compacta]="true" />
+        }
+      </div>
+    } @else {
+      <div class="tarjeta vacio">
+        <p>No tienes promociones disponibles por ahora. Cada visita te acerca a nuevos beneficios.</p>
+      </div>
+    }
+  </section>
+
+  <section class="tarjeta bloque" aria-labelledby="t-movs">
+    <div class="tarjeta-cabecera">
+      <h2 id="t-movs">Últimos movimientos</h2>
+      <a routerLink="/cliente/historial">Ver historial</a>
+    </div>
+    @if (d.ultimos_movimientos.length > 0) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Concepto</th>
+              <th scope="col">Tipo</th>
+              <th scope="col" class="num">Puntos</th>
+              <th scope="col" class="num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of d.ultimos_movimientos; track m.id_movimiento) {
+              <tr>
+                <td class="sin-salto">{{ m.fecha | date: 'd MMM y' }}</td>
+                <td>{{ m.concepto }}</td>
+                <td>{{ etiquetaMovimiento[m.tipo_movimiento] }}</td>
+                <td class="num">{{ m.puntos > 0 ? '+' : '' }}{{ m.puntos | number }} pts</td>
+                <td class="num">{{ m.saldo | number }} pts</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="vacio">Aún no tienes movimientos. Tu primera visita a sala suma 50 puntos.</p>
+    }
+  </section>
+} @else if (!error()) {
+  <p class="texto-secundario" role="status">Cargando tu información…</p>
+}

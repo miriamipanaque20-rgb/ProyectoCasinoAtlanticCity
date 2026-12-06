@@ -1,0 +1,725 @@
+-- =====================================================================
+-- 001_esquema_base.sql
+-- Tablas, restricciones, indices y vistas del modelo ATLANTIC_CITY.
+-- Origen: lineas 1-719 de ATLANTIC_CITY_ACTUALIZADO.sql (sin cambios).
+-- =====================================================================
+
+-- ATLANTIC CITY - SCRIPT AMPLIADO PARA LOS MOCKUPS
+-- Ejecutar en una base de datos ATLANTIC_CITY NUEVA/VACIA.
+-- Este archivo crea el esquema y carga registros de demostracion.
+-- No ejecutar encima de la base existente sin respaldar y adaptar como migracion.
+
+-- Generado por Oracle SQL Developer Data Modeler 24.3.1.351.0831
+--   en:        2026-11-10 00:43:06 PET
+--   sitio:      SQL Server 2012
+--   tipo:      SQL Server 2012
+
+
+
+CREATE TABLE CANJES_PROMOCIONES 
+    (
+     id_canje INTEGER IDENTITY(1,1) NOT NULL , 
+     fecha_canje DATETIME NOT NULL , 
+     estado VARCHAR (20) NOT NULL , 
+     CLIENTES_id_cliente INTEGER NOT NULL , 
+     PROMOCIONES_id_promocion INTEGER NOT NULL 
+    )
+GO
+
+
+-- NUEVAS TABLAS PARA LOS REQUISITOS DE LOS MOCKUPS
+
+CREATE TABLE JUEGOS
+(
+    id_juego INTEGER IDENTITY(1,1) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion VARCHAR(300) NULL,
+    CONSTRAINT JUEGOS_PK PRIMARY KEY (id_juego),
+    CONSTRAINT UQ_JUEGOS_NOMBRE UNIQUE (nombre)
+)
+GO
+
+CREATE TABLE PROMOCION_SEGMENTO
+(
+    id_promocion_segmento INTEGER IDENTITY(1,1) NOT NULL,
+    PROMOCIONES_id_promocion INTEGER NOT NULL,
+    SEGMENTOS_id_segmento INTEGER NOT NULL,
+    CONSTRAINT PROMOCION_SEGMENTO_PK PRIMARY KEY (id_promocion_segmento),
+    CONSTRAINT UQ_PROMOCION_SEGMENTO UNIQUE (PROMOCIONES_id_promocion, SEGMENTOS_id_segmento)
+)
+GO
+
+CREATE TABLE HISTORIAL_INCIDENCIAS
+(
+    id_historial INTEGER IDENTITY(1,1) NOT NULL,
+    INCIDENCIAS_id_incidencia INTEGER NOT NULL,
+    EMPLEADOS_id_empleado INTEGER NULL,
+    estado_anterior VARCHAR(20) NULL,
+    estado_nuevo VARCHAR(20) NOT NULL,
+    comentario VARCHAR(500) NULL,
+    fecha_cambio DATETIME NOT NULL,
+    CONSTRAINT HISTORIAL_INCIDENCIAS_PK PRIMARY KEY (id_historial)
+)
+GO
+
+CREATE TABLE ADJUNTOS_INCIDENCIA
+(
+    id_adjunto INTEGER IDENTITY(1,1) NOT NULL,
+    INCIDENCIAS_id_incidencia INTEGER NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    tipo_archivo VARCHAR(10) NOT NULL,
+    ruta_url VARCHAR(500) NOT NULL,
+    fecha_carga DATETIME NOT NULL,
+    CONSTRAINT ADJUNTOS_INCIDENCIA_PK PRIMARY KEY (id_adjunto),
+    CONSTRAINT CK_ADJUNTOS_TIPO CHECK (tipo_archivo IN ('PDF','JPG','PNG'))
+)
+GO
+
+ALTER TABLE CANJES_PROMOCIONES ADD CONSTRAINT CANJES_PROMOCIONES_PK PRIMARY KEY CLUSTERED (id_canje)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE CATEGORIAS_INCIDENCIAS 
+    (
+     id_categoria INTEGER IDENTITY(1,1) NOT NULL , 
+     nombre VARCHAR (60) NOT NULL 
+    )
+GO
+
+ALTER TABLE CATEGORIAS_INCIDENCIAS ADD CONSTRAINT CATEGORIAS_INCIDENCIAS_PK PRIMARY KEY CLUSTERED (id_categoria)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE CLIENTE_SEGMENTO 
+    (
+     id_cliente_segmento INTEGER IDENTITY(1,1) NOT NULL , 
+     fecha_inicio DATE NOT NULL , 
+     fecha_fin DATE , 
+     CLIENTES_id_cliente INTEGER NOT NULL , 
+     SEGMENTOS_id_segmento INTEGER NOT NULL 
+    )
+GO
+
+ALTER TABLE CLIENTE_SEGMENTO ADD CONSTRAINT CLIENTE_SEGMENTO_PK PRIMARY KEY CLUSTERED (id_cliente_segmento)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE CLIENTES 
+    (
+     id_cliente INTEGER IDENTITY(1,1) NOT NULL , 
+     dni VARCHAR (15) NOT NULL , 
+     nombres VARCHAR (80) NOT NULL , 
+     apellidos VARCHAR (100) NOT NULL , 
+     telefono VARCHAR (20) NOT NULL , 
+     fecha_registro DATE NOT NULL , 
+     USUARIOS_id_usuario INTEGER NOT NULL 
+    )
+GO 
+
+    
+
+
+CREATE UNIQUE NONCLUSTERED INDEX 
+    CLIENTES__IDX ON CLIENTES 
+    ( 
+     USUARIOS_id_usuario 
+    ) 
+GO
+
+ALTER TABLE CLIENTES ADD CONSTRAINT CLIENTES_PK PRIMARY KEY CLUSTERED (id_cliente)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE COMPROBANTES 
+    (
+     id_comprobante INTEGER IDENTITY(1,1) NOT NULL , 
+     tipo VARCHAR (20) NOT NULL , 
+     numero VARCHAR (30) NOT NULL , 
+     fecha_emision DATE NOT NULL , 
+     total DECIMAL (12,2) NOT NULL , 
+     CLIENTES_id_cliente INTEGER NOT NULL 
+    )
+GO
+
+ALTER TABLE COMPROBANTES ADD CONSTRAINT COMPROBANTES_PK PRIMARY KEY CLUSTERED (id_comprobante)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE DETALLE_COMPROBANTE 
+    (
+     id_detalle INTEGER IDENTITY(1,1) NOT NULL , 
+     concepto VARCHAR (150) NOT NULL , 
+     cantidad INTEGER NOT NULL , 
+     precio_unitario DECIMAL (12,2) NOT NULL , 
+     COMPROBANTES_id_comprobante INTEGER NOT NULL 
+    )
+GO
+
+ALTER TABLE DETALLE_COMPROBANTE ADD CONSTRAINT DETALLE_COMPROBANTE_PK PRIMARY KEY CLUSTERED (id_detalle)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE GERENCIAS
+(
+    id_gerencia INTEGER IDENTITY(1,1) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    CONSTRAINT GERENCIAS_PK PRIMARY KEY (id_gerencia),
+    CONSTRAINT UQ_GERENCIAS_NOMBRE UNIQUE (nombre)
+)
+GO
+
+CREATE TABLE EMPLEADOS 
+    (
+     id_empleado INTEGER IDENTITY(1,1) NOT NULL , 
+     codigo_empleado VARCHAR (20) NOT NULL , 
+     nombres VARCHAR (80) NOT NULL , 
+     apellidos VARCHAR (100) NOT NULL , 
+     cargo VARCHAR (50) NOT NULL , 
+     USUARIOS_id_usuario INTEGER NOT NULL ,
+     GERENCIAS_id_gerencia INTEGER NOT NULL
+    )
+GO 
+
+    
+
+
+CREATE UNIQUE NONCLUSTERED INDEX 
+    EMPLEADOS__IDX ON EMPLEADOS 
+    ( 
+     USUARIOS_id_usuario 
+    ) 
+GO
+
+ALTER TABLE EMPLEADOS ADD CONSTRAINT EMPLEADOS_PK PRIMARY KEY CLUSTERED (id_empleado)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE INCIDENCIAS 
+    (
+     id_incidencia INTEGER IDENTITY(1,1) NOT NULL , 
+     numero_caso VARCHAR (20) NOT NULL ,
+     tipo VARCHAR (20) NOT NULL ,
+     asunto VARCHAR (150) NOT NULL , 
+     descripcion VARCHAR (500) NOT NULL , 
+     estado VARCHAR (20) NOT NULL , 
+     respuesta_solucion VARCHAR (500) NULL ,
+     fecha_registro DATETIME NOT NULL ,
+     fecha_cierre DATETIME NULL , 
+     CATEGORIAS_INCIDENCIAS_id_categoria INTEGER NOT NULL , 
+     CLIENTES_id_cliente INTEGER NOT NULL , 
+     EMPLEADOS_id_empleado INTEGER 
+    )
+GO
+
+ALTER TABLE INCIDENCIAS ADD CONSTRAINT INCIDENCIAS_PK PRIMARY KEY CLUSTERED (id_incidencia)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE MOVIMIENTOS_PUNTOS 
+    (
+     id_movimiento INTEGER IDENTITY(1,1) NOT NULL , 
+     tipo_movimiento VARCHAR (30) NOT NULL ,
+     concepto VARCHAR (150) NOT NULL ,
+     puntos INTEGER NOT NULL , 
+     fecha DATETIME NOT NULL , 
+     CLIENTES_id_cliente INTEGER NOT NULL , 
+     VISITAS_id_visita INTEGER 
+    )
+GO
+
+ALTER TABLE MOVIMIENTOS_PUNTOS ADD CONSTRAINT MOVIMIENTOS_PUNTOS_PK PRIMARY KEY CLUSTERED (id_movimiento)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE NOTIFICACIONES 
+    (
+     id_notificacion INTEGER IDENTITY(1,1) NOT NULL , 
+     mensaje VARCHAR (500) NOT NULL , 
+     fecha DATETIME NOT NULL , 
+     estado VARCHAR (20) NOT NULL , 
+     USUARIOS_id_usuario INTEGER NOT NULL 
+    )
+GO
+
+ALTER TABLE NOTIFICACIONES ADD CONSTRAINT NOTIFICACIONES_PK PRIMARY KEY CLUSTERED (id_notificacion)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE PROMOCIONES 
+    (
+     id_promocion INTEGER IDENTITY(1,1) NOT NULL , 
+     codigo VARCHAR (20) NOT NULL , 
+     nombre VARCHAR (100) NOT NULL , 
+     descuento DECIMAL (5,2) NOT NULL ,
+     descripcion VARCHAR (500) NOT NULL ,
+     puntos_requeridos INTEGER NOT NULL ,
+     cupos INTEGER NOT NULL ,
+     fecha_inicio DATE NOT NULL , 
+     fecha_fin DATE NOT NULL , 
+     estado VARCHAR (20) NOT NULL 
+    )
+GO
+
+ALTER TABLE PROMOCIONES ADD CONSTRAINT PROMOCIONES_PK PRIMARY KEY CLUSTERED (id_promocion)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE ROLES 
+    (
+     id_rol INTEGER IDENTITY(1,1) NOT NULL , 
+     nombre VARCHAR (50) NOT NULL , 
+     descripcion VARCHAR (150) NOT NULL 
+    )
+GO
+
+ALTER TABLE ROLES ADD CONSTRAINT ROLES_PK PRIMARY KEY CLUSTERED (id_rol)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE SEGMENTOS 
+    (
+     id_segmento INTEGER IDENTITY(1,1) NOT NULL , 
+     nombre VARCHAR (50) NOT NULL , 
+     descripcion VARCHAR (150) NOT NULL 
+    )
+GO
+
+ALTER TABLE SEGMENTOS ADD CONSTRAINT SEGMENTOS_PK PRIMARY KEY CLUSTERED (id_segmento)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE USUARIOS 
+    (
+     id_usuario INTEGER IDENTITY(1,1) NOT NULL , 
+     correo VARCHAR (100) NOT NULL , 
+     password_hash VARCHAR (255) NOT NULL , 
+     estado VARCHAR (20) NOT NULL , 
+     ROLES_id_rol INTEGER NOT NULL 
+    )
+GO
+
+ALTER TABLE USUARIOS ADD CONSTRAINT USUARIOS_PK PRIMARY KEY CLUSTERED (id_usuario)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+CREATE TABLE VISITAS 
+    (
+     id_visita INTEGER IDENTITY(1,1) NOT NULL , 
+     fecha_visita DATETIME NOT NULL , 
+     estado VARCHAR (20) NOT NULL , 
+     CLIENTES_id_cliente INTEGER NOT NULL , 
+     EMPLEADOS_id_empleado INTEGER ,
+     JUEGOS_id_juego INTEGER
+    )
+GO
+
+ALTER TABLE VISITAS ADD CONSTRAINT VISITAS_PK PRIMARY KEY CLUSTERED (id_visita)
+     WITH (
+     ALLOW_PAGE_LOCKS = ON , 
+     ALLOW_ROW_LOCKS = ON )
+GO
+
+ALTER TABLE CANJES_PROMOCIONES 
+    ADD CONSTRAINT CANJES_PROMOCIONES_CLIENTES_FK FOREIGN KEY 
+    ( 
+     CLIENTES_id_cliente
+    ) 
+    REFERENCES CLIENTES 
+    ( 
+     id_cliente 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE CANJES_PROMOCIONES 
+    ADD CONSTRAINT CANJES_PROMOCIONES_PROMOCIONES_FK FOREIGN KEY 
+    ( 
+     PROMOCIONES_id_promocion
+    ) 
+    REFERENCES PROMOCIONES 
+    ( 
+     id_promocion 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE CLIENTE_SEGMENTO 
+    ADD CONSTRAINT CLIENTE_SEGMENTO_CLIENTES_FK FOREIGN KEY 
+    ( 
+     CLIENTES_id_cliente
+    ) 
+    REFERENCES CLIENTES 
+    ( 
+     id_cliente 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE CLIENTE_SEGMENTO 
+    ADD CONSTRAINT CLIENTE_SEGMENTO_SEGMENTOS_FK FOREIGN KEY 
+    ( 
+     SEGMENTOS_id_segmento
+    ) 
+    REFERENCES SEGMENTOS 
+    ( 
+     id_segmento 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE CLIENTES 
+    ADD CONSTRAINT CLIENTES_USUARIOS_FK FOREIGN KEY 
+    ( 
+     USUARIOS_id_usuario
+    ) 
+    REFERENCES USUARIOS 
+    ( 
+     id_usuario 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE COMPROBANTES 
+    ADD CONSTRAINT COMPROBANTES_CLIENTES_FK FOREIGN KEY 
+    ( 
+     CLIENTES_id_cliente
+    ) 
+    REFERENCES CLIENTES 
+    ( 
+     id_cliente 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE DETALLE_COMPROBANTE 
+    ADD CONSTRAINT DETALLE_COMPROBANTE_COMPROBANTES_FK FOREIGN KEY 
+    ( 
+     COMPROBANTES_id_comprobante
+    ) 
+    REFERENCES COMPROBANTES 
+    ( 
+     id_comprobante 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE EMPLEADOS 
+    ADD CONSTRAINT EMPLEADOS_USUARIOS_FK FOREIGN KEY 
+    ( 
+     USUARIOS_id_usuario
+    ) 
+    REFERENCES USUARIOS 
+    ( 
+     id_usuario 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE INCIDENCIAS 
+    ADD CONSTRAINT INCIDENCIAS_CATEGORIAS_INCIDENCIAS_FK FOREIGN KEY 
+    ( 
+     CATEGORIAS_INCIDENCIAS_id_categoria
+    ) 
+    REFERENCES CATEGORIAS_INCIDENCIAS 
+    ( 
+     id_categoria 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE INCIDENCIAS 
+    ADD CONSTRAINT INCIDENCIAS_CLIENTES_FK FOREIGN KEY 
+    ( 
+     CLIENTES_id_cliente
+    ) 
+    REFERENCES CLIENTES 
+    ( 
+     id_cliente 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE INCIDENCIAS 
+    ADD CONSTRAINT INCIDENCIAS_EMPLEADOS_FK FOREIGN KEY 
+    ( 
+     EMPLEADOS_id_empleado
+    ) 
+    REFERENCES EMPLEADOS 
+    ( 
+     id_empleado 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE MOVIMIENTOS_PUNTOS 
+    ADD CONSTRAINT MOVIMIENTOS_PUNTOS_CLIENTES_FK FOREIGN KEY 
+    ( 
+     CLIENTES_id_cliente
+    ) 
+    REFERENCES CLIENTES 
+    ( 
+     id_cliente 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE MOVIMIENTOS_PUNTOS 
+    ADD CONSTRAINT MOVIMIENTOS_PUNTOS_VISITAS_FK FOREIGN KEY 
+    ( 
+     VISITAS_id_visita
+    ) 
+    REFERENCES VISITAS 
+    ( 
+     id_visita 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE NOTIFICACIONES 
+    ADD CONSTRAINT NOTIFICACIONES_USUARIOS_FK FOREIGN KEY 
+    ( 
+     USUARIOS_id_usuario
+    ) 
+    REFERENCES USUARIOS 
+    ( 
+     id_usuario 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE USUARIOS 
+    ADD CONSTRAINT USUARIOS_ROLES_FK FOREIGN KEY 
+    ( 
+     ROLES_id_rol
+    ) 
+    REFERENCES ROLES 
+    ( 
+     id_rol 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE VISITAS 
+    ADD CONSTRAINT VISITAS_CLIENTES_FK FOREIGN KEY 
+    ( 
+     CLIENTES_id_cliente
+    ) 
+    REFERENCES CLIENTES 
+    ( 
+     id_cliente 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+ALTER TABLE VISITAS 
+    ADD CONSTRAINT VISITAS_EMPLEADOS_FK FOREIGN KEY 
+    ( 
+     EMPLEADOS_id_empleado
+    ) 
+    REFERENCES EMPLEADOS 
+    ( 
+     id_empleado 
+    ) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION 
+GO
+
+
+-- RELACIONES NUEVAS
+ALTER TABLE EMPLEADOS
+ADD CONSTRAINT EMPLEADOS_GERENCIAS_FK
+FOREIGN KEY (GERENCIAS_id_gerencia) REFERENCES GERENCIAS(id_gerencia);
+GO
+
+ALTER TABLE VISITAS
+ADD CONSTRAINT VISITAS_JUEGOS_FK
+FOREIGN KEY (JUEGOS_id_juego) REFERENCES JUEGOS(id_juego);
+GO
+
+ALTER TABLE PROMOCION_SEGMENTO
+ADD CONSTRAINT PROMOCION_SEGMENTO_PROMOCIONES_FK
+FOREIGN KEY (PROMOCIONES_id_promocion) REFERENCES PROMOCIONES(id_promocion);
+GO
+
+ALTER TABLE PROMOCION_SEGMENTO
+ADD CONSTRAINT PROMOCION_SEGMENTO_SEGMENTOS_FK
+FOREIGN KEY (SEGMENTOS_id_segmento) REFERENCES SEGMENTOS(id_segmento);
+GO
+
+ALTER TABLE HISTORIAL_INCIDENCIAS
+ADD CONSTRAINT HISTORIAL_INCIDENCIAS_INCIDENCIAS_FK
+FOREIGN KEY (INCIDENCIAS_id_incidencia) REFERENCES INCIDENCIAS(id_incidencia);
+GO
+
+ALTER TABLE HISTORIAL_INCIDENCIAS
+ADD CONSTRAINT HISTORIAL_INCIDENCIAS_EMPLEADOS_FK
+FOREIGN KEY (EMPLEADOS_id_empleado) REFERENCES EMPLEADOS(id_empleado);
+GO
+
+ALTER TABLE ADJUNTOS_INCIDENCIA
+ADD CONSTRAINT ADJUNTOS_INCIDENCIA_INCIDENCIAS_FK
+FOREIGN KEY (INCIDENCIAS_id_incidencia) REFERENCES INCIDENCIAS(id_incidencia);
+GO
+
+-- Evitar numeros de caso duplicados
+ALTER TABLE INCIDENCIAS
+ADD CONSTRAINT UQ_INCIDENCIAS_NUMERO_CASO UNIQUE (numero_caso);
+GO
+
+-- Evitar correos duplicados
+ALTER TABLE USUARIOS
+ADD CONSTRAINT UQ_USUARIOS_CORREO
+UNIQUE (correo);
+
+GO
+
+-- Evitar DNI duplicados
+ALTER TABLE CLIENTES
+ADD CONSTRAINT UQ_CLIENTES_DNI
+UNIQUE (dni);
+
+GO
+
+-- Evitar códigos de empleados duplicados
+ALTER TABLE EMPLEADOS
+ADD CONSTRAINT UQ_EMPLEADOS_CODIGO
+UNIQUE (codigo_empleado);
+
+GO
+
+-- Evitar códigos de promociones duplicados
+ALTER TABLE PROMOCIONES
+ADD CONSTRAINT UQ_PROMOCIONES_CODIGO
+UNIQUE (codigo);
+
+GO
+
+-- Evitar números de comprobantes duplicados
+ALTER TABLE COMPROBANTES
+ADD CONSTRAINT UQ_COMPROBANTES_NUMERO
+UNIQUE (tipo, numero);
+
+GO
+
+-- Vista de clientes y sus segmentos
+CREATE VIEW VW_CLIENTES_SEGMENTADOS AS
+SELECT
+    C.id_cliente,
+    C.dni,
+    C.nombres,
+    C.apellidos,
+    S.nombre AS segmento,
+    CS.fecha_inicio,
+    CS.fecha_fin
+FROM CLIENTES C
+INNER JOIN CLIENTE_SEGMENTO CS
+    ON C.id_cliente = CS.CLIENTES_id_cliente
+INNER JOIN SEGMENTOS S
+    ON CS.SEGMENTOS_id_segmento = S.id_segmento;
+
+GO
+
+-- Vista de resumen de visitas por cliente
+CREATE VIEW VW_RESUMEN_VISITAS AS
+SELECT
+    C.id_cliente,
+    C.nombres,
+    C.apellidos,
+    COUNT(V.id_visita) AS total_visitas,
+    MAX(V.fecha_visita) AS ultima_visita
+FROM CLIENTES C
+LEFT JOIN VISITAS V
+    ON C.id_cliente = V.CLIENTES_id_cliente
+GROUP BY
+    C.id_cliente,
+    C.nombres,
+    C.apellidos;
+
+GO
+
+-- Vista de movimientos y saldo de puntos por cliente
+CREATE VIEW VW_MOVIMIENTOS_PUNTOS AS
+SELECT
+    C.id_cliente,
+    C.nombres,
+    C.apellidos,
+    COUNT(M.id_movimiento) AS total_movimientos,
+    COALESCE(SUM(M.puntos), 0) AS saldo_puntos
+FROM CLIENTES C
+LEFT JOIN MOVIMIENTOS_PUNTOS M
+    ON C.id_cliente = M.CLIENTES_id_cliente
+GROUP BY
+    C.id_cliente,
+    C.nombres,
+    C.apellidos;
+
+GO
+
+-- Vista de reporte de promociones y canjes
+CREATE VIEW VW_REPORTE_PROMOCIONES AS
+SELECT
+    P.id_promocion,
+    P.codigo,
+    P.nombre,
+    P.descuento,
+    P.fecha_inicio,
+    P.fecha_fin,
+    P.estado,
+    COUNT(CP.id_canje) AS total_canjes
+FROM PROMOCIONES P
+LEFT JOIN CANJES_PROMOCIONES CP
+    ON P.id_promocion = CP.PROMOCIONES_id_promocion
+GROUP BY
+    P.id_promocion,
+    P.codigo,
+    P.nombre,
+    P.descuento,
+    P.fecha_inicio,
+    P.fecha_fin,
+    P.estado;
+GO
+

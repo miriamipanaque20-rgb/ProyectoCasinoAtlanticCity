@@ -1,0 +1,105 @@
+<app-pestanas-reportes />
+
+<div class="pagina-cabecera">
+  <div>
+    <h1>Desempeño de promociones</h1>
+    <p>Cuántas veces se usó cada promoción en el periodo y cuánto de sus cupos ya se consumió.</p>
+  </div>
+</div>
+
+<form class="tarjeta filtros" (ngSubmit)="aplicar()" aria-label="Filtros del reporte">
+  <div class="campo">
+    <label for="desde">Desde</label>
+    <input id="desde" name="desde" type="date" [(ngModel)]="filtros.desde" [max]="hoy" />
+  </div>
+  <div class="campo">
+    <label for="hasta">Hasta</label>
+    <input id="hasta" name="hasta" type="date" [(ngModel)]="filtros.hasta" [max]="hoy" />
+  </div>
+  <div class="campo">
+    <label for="estado">Estado</label>
+    <select id="estado" name="estado" [(ngModel)]="filtros.estado">
+      <option [ngValue]="null">Todos los estados</option>
+      @for (e of estados; track e) {
+        <option [ngValue]="e">{{ e }}</option>
+      }
+    </select>
+  </div>
+  <div class="campo">
+    <label for="nivel">Nivel</label>
+    <select id="nivel" name="nivel" [(ngModel)]="filtros.id_segmento">
+      <option [ngValue]="null">Todos los niveles</option>
+      @for (s of segmentos; track s.id) {
+        <option [ngValue]="s.id">{{ s.nombre }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primario" [disabled]="cargando()">Ver reporte</button>
+  @if (errorPeriodo()) {
+    <p class="error-campo periodo" role="alert">{{ errorPeriodo() }}</p>
+  }
+</form>
+
+@if (error()) {
+  <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+}
+
+@if (errorDescarga()) {
+  <p class="alerta alerta-error" role="alert">{{ errorDescarga() }}</p>
+}
+<section class="tarjeta" aria-labelledby="t-promos" [attr.aria-busy]="cargando()">
+  <div class="tarjeta-cabecera">
+    <h2 id="t-promos">Promociones</h2>
+    @if (resultado(); as r) {
+      <p class="texto-auxiliar">{{ periodo() }} · {{ r.total }} {{ r.total === 1 ? 'promoción' : 'promociones' }}</p>
+    }
+    @if (resultado()?.total) {
+      <button type="button" class="btn btn-secundario descargar" (click)="descargar()" [disabled]="descargando()">
+        {{ descargando() ? 'Descargando…' : 'Descargar CSV' }}
+      </button>
+    }
+  </div>
+
+  @if (resultado(); as r) {
+    @if (r.items.length > 0) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Promoción</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Vigencia</th>
+              <th scope="col" class="num">Canjes</th>
+              <th scope="col" class="num">Puntos canjeados</th>
+              <th scope="col">Cupos usados</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of r.items; track p.id_promocion) {
+              <tr>
+                <td>
+                  <span class="nombre">{{ p.nombre }}</span>
+                  <span class="texto-auxiliar detalle">{{ p.codigo }} · {{ p.segmentos ?? 'Sin niveles' }}</span>
+                </td>
+                <td><app-insignia-estado [estado]="p.estado" /></td>
+                <td class="sin-salto">{{ p.fecha_inicio | date: 'd MMM' }} – {{ p.fecha_fin | date: 'd MMM y' }}</td>
+                <td class="num">{{ p.canjes_periodo | number }}</td>
+                <td class="num">{{ p.puntos_canjeados | number }}</td>
+                <td class="cupos">
+                  <span class="sin-salto">{{ p.cupos_usados | number }} de {{ p.cupos | number }} ({{ p.porcentaje_uso | number: '1.0-1' }} %)</span>
+                  <span class="barra" role="presentation"><span [style.width.%]="uso(p)"></span></span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="texto-auxiliar nota">Canjes y puntos cuentan solo el periodo elegido; los cupos usados cuentan toda la vigencia.</p>
+      <app-paginador [pagina]="r.pagina" [tamano]="r.tamano" [total]="r.total" (cambiar)="cargar($event)" />
+    } @else {
+      <p class="vacio">No hay promociones para esos filtros. Prueba con un rango de fechas más amplio o quita filtros.</p>
+    }
+  } @else if (cargando()) {
+    <p class="texto-secundario" role="status">Cargando el reporte…</p>
+  }
+</section>

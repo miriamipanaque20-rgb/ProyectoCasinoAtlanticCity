@@ -1,0 +1,24 @@
+# Entorno y secretos
+.env
+.venv/
+.venv_old/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+.angular/
+dist/
+
+# Base de datos: solo se ignoran la copia vieja y los respaldos
+database/data_old/
+database/respaldos/
+*.bak
+
+# Sistema / editor
+Thumbs.db
+.DS_Store

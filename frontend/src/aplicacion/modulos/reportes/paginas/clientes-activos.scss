@@ -1,0 +1,47 @@
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: var(--espacio-3);
+  align-items: end;
+  margin-bottom: var(--espacio-4);
+
+  .campo {
+    margin-bottom: 0;
+  }
+
+  .periodo {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+.tarjeta-cabecera {
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+// Los tres primeros puestos llevan la posición destacada: es lo primero que se busca en un ranking
+.podio .posicion {
+  font: 600 16px var(--fuente-titulos);
+  color: var(--color-accion);
+}
+
+@media (max-width: 900px) {
+  .filtros {
+    grid-template-columns: 1fr 1fr;
+
+    .btn {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tarjeta-cabecera .descargar {
+  margin-left: auto;
+}

@@ -1,0 +1,214 @@
+.volver {
+  display: inline-block;
+  margin-bottom: var(--espacio-4);
+}
+
+.indicadores {
+  display: flex;
+  gap: var(--espacio-3);
+}
+
+.indicador {
+  padding: var(--espacio-3) var(--padding-tarjeta);
+  min-width: 140px;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-4);
+  align-items: start;
+  margin-bottom: var(--espacio-4);
+}
+
+h2 {
+  font-size: var(--texto-titulo-tarjeta);
+}
+
+#t-visitas {
+  margin-bottom: var(--espacio-3);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--espacio-2) var(--espacio-4);
+  margin: 0;
+
+  dt {
+    color: var(--color-texto-secundario);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.acciones {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+.visita {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: end;
+
+  .campo {
+    flex: 1;
+  }
+
+  .btn {
+    margin-bottom: var(--espacio-4);
+  }
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    padding: var(--espacio-2) 0;
+    border-bottom: 1px solid var(--color-linea);
+  }
+}
+
+.acceso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4);
+  margin-top: var(--espacio-4);
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-linea);
+}
+
+.restablecer {
+  width: 100%;
+
+  .acciones {
+    margin-top: var(--espacio-2);
+  }
+}
+
+.peligro {
+  color: var(--estado-error-texto);
+}
+
+.sin-acceso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+  border-color: var(--estado-alerta-texto);
+  background: var(--estado-alerta-fondo);
+
+  h2 {
+    margin-bottom: var(--espacio-1);
+  }
+}
+
+.form-acceso {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: flex-start;
+
+  .campo {
+    margin-bottom: 0;
+    min-width: 240px;
+  }
+
+  .btn {
+    margin-top: 26px;
+    white-space: nowrap;
+  }
+}
+
+.comprobantes {
+  margin-bottom: var(--espacio-4);
+
+  h2 {
+    margin-bottom: var(--espacio-1);
+  }
+
+  > .texto-secundario {
+    margin-bottom: var(--espacio-4);
+  }
+}
+
+.form-comprobante {
+  display: grid;
+  grid-template-columns: 140px 1fr 170px 160px auto;
+  gap: var(--espacio-3);
+  align-items: start;
+  margin-bottom: var(--espacio-4);
+
+  .campo {
+    margin-bottom: 0;
+  }
+
+  .btn {
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 900px) {
+  .rejilla {
+    grid-template-columns: 1fr;
+  }
+
+  .sin-acceso,
+  .form-acceso {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-acceso .btn,
+  .form-comprobante .btn {
+    margin-top: 0;
+  }
+
+  .form-comprobante {
+    grid-template-columns: 1fr 1fr;
+
+    .btn {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .visita {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.indicador .btn-enlace {
+  margin-top: var(--espacio-1);
+  font-size: var(--texto-auxiliar);
+}
+
+// Comprobante anulado: el importe tachado deja claro que ya no cuenta como gasto
+.anulado {
+  color: var(--color-texto-secundario);
+
+  .importe {
+    text-decoration: line-through;
+  }
+}
+
+.estado-comprobante {
+  text-align: right;
+
+  .motivo {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--texto-auxiliar);
+    color: var(--color-texto-secundario);
+    max-width: 260px;
+    margin-left: auto;
+  }
+}
